@@ -174,6 +174,11 @@ val mirrorTogglePlayPause: () -> Unit = {
     }
 }
 
+    val seekByWithCast: (Long) -> Unit = { offset ->
+        viewModel.seekBy(offset)
+        if (isCasting) castViewModel.seekTo(displayState.currentPosition + offset)
+    }
+
     // PiP button available while actively playing (or rebuffering). Reused for
     // both orientations; null hides the button.
     val onPipClick: (() -> Unit)? = if (pipEnabled && (playbackState.isPlaying || playbackState.isBuffering)) {
@@ -311,6 +316,11 @@ val mirrorTogglePlayPause: () -> Unit = {
                                 color = Color.White
                             )
                         }
+                        DoubleTapSeekOverlay(
+                            onTap = { controlsVisible = !controlsVisible },
+                            onSeekBy = seekByWithCast,
+                            modifier = Modifier.fillMaxSize()
+                        )
                         PlayerControls(
                             state = displayState,
                             title = state.streamInfo.title,
@@ -319,7 +329,7 @@ val mirrorTogglePlayPause: () -> Unit = {
                             onBackClick = onBackClick,
                             onTogglePlayPause = mirrorTogglePlayPause,
                             onSeekTo = { viewModel.seekTo(it); if (isCasting) castViewModel.seekTo(it) },
-                            onSeekBy = { viewModel.seekBy(it); if (isCasting) castViewModel.seekTo(displayState.currentPosition + it) },
+                            onSeekBy = seekByWithCast,
                             onSpeedClick = if (state.streamInfo.isLive || state.streamInfo.isLiveContent) null else ({ viewModel.showSpeedPicker() }),
                             onQualityClick = { viewModel.showQualityPicker() },
                             onPipClick = onPipClick,
@@ -372,6 +382,11 @@ val mirrorTogglePlayPause: () -> Unit = {
                                     color = Color.White
                                 )
                             }
+                            DoubleTapSeekOverlay(
+                                onTap = { controlsVisible = !controlsVisible },
+                                onSeekBy = seekByWithCast,
+                                modifier = Modifier.fillMaxSize()
+                            )
 PlayerControls(
                             state = displayState,
                             title = state.streamInfo.title,
@@ -380,7 +395,7 @@ PlayerControls(
                             onBackClick = onBackClick,
                             onTogglePlayPause = mirrorTogglePlayPause,
                             onSeekTo = { viewModel.seekTo(it); if (isCasting) castViewModel.seekTo(it) },
-                            onSeekBy = { viewModel.seekBy(it); if (isCasting) castViewModel.seekTo(displayState.currentPosition + it) },
+                            onSeekBy = seekByWithCast,
                             onSpeedClick = if (state.streamInfo.isLive || state.streamInfo.isLiveContent) null else ({ viewModel.showSpeedPicker() }),
                             onQualityClick = { viewModel.showQualityPicker() },
                             onPipClick = onPipClick,
