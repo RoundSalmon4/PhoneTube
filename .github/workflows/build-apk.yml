@@ -2,18 +2,13 @@ name: Build Debug APK (manual)
 
 # Manual debug builds for testing a branch or a pull request. Building an APK on
 # every pull request made the required checks slow, while the unit test job in
-# checks.yml already compiles the app. Pick a PR here when you need an installable
-# build, and leave the required checks to checks.yml.
+# checks.yml already compiles the app. Pick a target here when you need an
+# installable build, and leave the required checks to checks.yml.
 on:
   workflow_dispatch:
     inputs:
-      pr_number:
-        description: 'Pull request number to build (overrides ref)'
-        required: false
-        default: ''
-        type: string
-      ref:
-        description: 'Branch, tag, commit, or refs/pull/<number>/head to build'
+      target:
+        description: 'PR number, branch, commit, or refs/pull/<number>/head to build'
         required: true
         default: 'main'
         type: string
@@ -22,7 +17,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-debug-${{ github.event.inputs.pr_number || github.event.inputs.ref }}
+  group: build-debug-${{ github.event.inputs.target }}
   cancel-in-progress: true
 
 jobs:
@@ -34,20 +29,25 @@ jobs:
       - name: Resolve source ref
         id: source
         env:
-          PR_NUMBER: ${{ inputs.pr_number }}
-          REF: ${{ inputs.ref }}
+          TARGET: ${{ inputs.target }}
         run: |
-          if [ -n "$PR_NUMBER" ]; then
-            if ! [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]; then
-              echo "PR number must be digits" >&2
-              exit 1
-            fi
-            echo "ref=refs/pull/$PR_NUMBER/head" >> "$GITHUB_OUTPUT"
-            echo "label=pr-$PR_NUMBER" >> "$GITHUB_OUTPUT"
-          else
-            echo "ref=$REF" >> "$GITHUB_OUTPUT"
-            echo "label=${REF//\//-}" >> "$GITHUB_OUTPUT"
+          TARGET="${TARGET# }"
+          TARGET="${TARGET% }"
+          if [ -z "$TARGET" ]; then
+            echo "target is empty" >&2
+            exit 1
           fi
+
+          if [[ "$TARGET" =~ ^[0-9]+$ ]]; then
+            REF="refs/pull/$TARGET/head"
+            LABEL="pr-$TARGET"
+          else
+            REF="$TARGET"
+            LABEL="${TARGET//\//-}"
+          fi
+
+          echo "ref=$REF" >> "$GITHUB_OUTPUT"
+          echo "label=$LABEL" >> "$GITHUB_OUTPUT"
 
       - name: Checkout
         uses: actions/checkout@v4
