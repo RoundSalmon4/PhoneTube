@@ -104,6 +104,7 @@ fun PlayerScreen(
     val pipEnabled by viewModel.pipEnabled.collectAsStateWithLifecycle()
     val volume by viewModel.volume.collectAsStateWithLifecycle()
     val muted by viewModel.muted.collectAsStateWithLifecycle()
+    val doubleTapSeekSeconds by viewModel.doubleTapSeekSeconds.collectAsStateWithLifecycle()
 
     // Casting to a companion PhoneTV receiver over WebSocket
     val castViewModel: CastViewModel = hiltViewModel()
@@ -317,6 +318,7 @@ val mirrorTogglePlayPause: () -> Unit = {
                             )
                         }
                         DoubleTapSeekOverlay(
+                            seekStepMs = doubleTapSeekSeconds * 1000L,
                             onTap = { controlsVisible = !controlsVisible },
                             onSeekBy = seekByWithCast,
                             modifier = Modifier.fillMaxSize()
@@ -383,6 +385,7 @@ val mirrorTogglePlayPause: () -> Unit = {
                                 )
                             }
                             DoubleTapSeekOverlay(
+                                seekStepMs = doubleTapSeekSeconds * 1000L,
                                 onTap = { controlsVisible = !controlsVisible },
                                 onSeekBy = seekByWithCast,
                                 modifier = Modifier.fillMaxSize()

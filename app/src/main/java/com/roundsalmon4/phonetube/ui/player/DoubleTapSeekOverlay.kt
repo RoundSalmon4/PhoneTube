@@ -5,14 +5,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Forward10
-import androidx.compose.material.icons.rounded.Replay10
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +24,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
-private const val SEEK_STEP_MS = 10_000L
 private const val FEEDBACK_DURATION_MS = 700L
 
 /**
@@ -40,6 +33,7 @@ private const val FEEDBACK_DURATION_MS = 700L
  */
 @Composable
 fun DoubleTapSeekOverlay(
+    seekStepMs: Long,
     onTap: () -> Unit,
     onSeekBy: (Long) -> Unit,
     modifier: Modifier = Modifier
@@ -61,7 +55,7 @@ fun DoubleTapSeekOverlay(
                 onTap = { currentOnTap() },
                 onDoubleTap = { offset ->
                     val forward = offset.x > size.width / 2
-                    currentOnSeekBy(if (forward) SEEK_STEP_MS else -SEEK_STEP_MS)
+                    currentOnSeekBy(if (forward) seekStepMs else -seekStepMs)
                     seekForward = forward
                 }
             )
@@ -79,32 +73,12 @@ fun DoubleTapSeekOverlay(
                 shape = CircleShape,
                 color = Color.Black.copy(alpha = 0.6f)
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (seekForward == true) {
-                        Icon(
-                            Icons.Rounded.Forward10,
-                            contentDescription = "Forward 10 seconds",
-                            tint = Color.White,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    } else {
-                        Icon(
-                            Icons.Rounded.Replay10,
-                            contentDescription = "Rewind 10 seconds",
-                            tint = Color.White,
-                            modifier = Modifier.size(28.dp)
-                        )
-                    }
-                    Text(
-                        text = "10s",
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(start = 6.dp)
-                    )
-                }
+                Text(
+                    text = if (seekForward == true) "+${seekStepMs / 1000}s" else "-${seekStepMs / 1000}s",
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)
+                )
             }
         }
     }

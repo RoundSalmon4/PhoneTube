@@ -132,7 +132,8 @@ class SettingsViewModel @Inject constructor(
                 feedPeerTube = prefs.feedPeerTube,
                 warnMobilePlayback = prefs.warnMobilePlayback,
                 saveCastedDevices = prefs.saveCastedDevices,
-                clearVisitorOnExit = clearVisitorOnExit
+                clearVisitorOnExit = clearVisitorOnExit,
+                doubleTapSeekSeconds = prefs.doubleTapSeekSeconds
             ),
             playlists = playlists.map { playlist ->
                 val videos = playlistDao.getPlaylistVideosSync(playlist.id)
@@ -255,6 +256,7 @@ class SettingsViewModel @Inject constructor(
                     playerPreferences.setIncognitoMode(p.incognitoMode)
                     playerPreferences.setWarnMobilePlayback(p.warnMobilePlayback)
                     playerPreferences.setSaveCastedDevices(p.saveCastedDevices)
+                    playerPreferences.setDoubleTapSeekSeconds(p.doubleTapSeekSeconds)
 
                     val visitorPrefs = context.getSharedPreferences("phonetube_prefs", android.content.Context.MODE_PRIVATE)
                     visitorPrefs.edit().putBoolean("clear_visitor_on_exit", p.clearVisitorOnExit).apply()
@@ -507,6 +509,10 @@ class SettingsViewModel @Inject constructor(
 
     fun setSaveCastedDevices(enabled: Boolean) = viewModelScope.launch {
         playerPreferences.setSaveCastedDevices(enabled)
+    }
+
+    fun setDoubleTapSeekSeconds(seconds: Int) = viewModelScope.launch {
+        playerPreferences.setDoubleTapSeekSeconds(seconds)
     }
 
     private val _clearVisitorOnExit = kotlinx.coroutines.flow.MutableStateFlow(
