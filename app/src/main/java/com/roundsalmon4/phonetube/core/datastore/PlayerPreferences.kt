@@ -63,6 +63,7 @@ private object Keys {
     val WARN_MOBILE_PLAYBACK = booleanPreferencesKey("warn_mobile_playback")
     val SAVE_CASTED_DEVICES = booleanPreferencesKey("save_casted_devices")
     val FEED_PEER_TUBE = booleanPreferencesKey("feed_peertube")
+    val DOUBLE_TAP_SEEK_SECONDS = intPreferencesKey("double_tap_seek_seconds")
 }
 
 data class PreferencesUiState(
@@ -102,7 +103,8 @@ data class PreferencesUiState(
     val incognitoMode: Boolean = false,
     val feedPeerTube: Boolean = false,
     val warnMobilePlayback: Boolean = true,
-    val saveCastedDevices: Boolean = false
+    val saveCastedDevices: Boolean = false,
+    val doubleTapSeekSeconds: Int = 10
 )
 
 @Singleton
@@ -148,7 +150,9 @@ class PlayerPreferences @Inject constructor(
             incognitoMode = prefs[Keys.INCOGNITO_MODE] ?: false,
             feedPeerTube = prefs[Keys.FEED_PEER_TUBE] ?: false,
             warnMobilePlayback = prefs[Keys.WARN_MOBILE_PLAYBACK] ?: true,
-            saveCastedDevices = prefs[Keys.SAVE_CASTED_DEVICES] ?: false
+            saveCastedDevices = prefs[Keys.SAVE_CASTED_DEVICES] ?: false,
+            doubleTapSeekSeconds = prefs[Keys.DOUBLE_TAP_SEEK_SECONDS]
+                ?.takeIf { it in DOUBLE_TAP_SEEK_OPTIONS } ?: 10
         )
     }
 
@@ -335,6 +339,12 @@ class PlayerPreferences @Inject constructor(
         context.playerDataStore.edit { it[Keys.SAVE_CASTED_DEVICES] = enabled }
     }
 
+    suspend fun setDoubleTapSeekSeconds(seconds: Int) {
+        val valid = seconds.takeIf { it in DOUBLE_TAP_SEEK_OPTIONS } ?: 10
+        Log.d(TAG, "setDoubleTapSeekSeconds: $valid")
+        context.playerDataStore.edit { it[Keys.DOUBLE_TAP_SEEK_SECONDS] = valid }
+    }
+
     /**
      * Atomically writes all feed-related preferences in a single DataStore
      * transaction.  During import this prevents intermediate states from
@@ -383,6 +393,8 @@ class PlayerPreferences @Inject constructor(
         val PLAYBACK_SPEEDS = listOf(
             0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f
         )
+
+        val DOUBLE_TAP_SEEK_OPTIONS = listOf(5, 10, 15, 20, 25, 30)
 
         val DEFAULT_SPONSOR_CATEGORIES = mapOf(
             "sponsor" to "skip",

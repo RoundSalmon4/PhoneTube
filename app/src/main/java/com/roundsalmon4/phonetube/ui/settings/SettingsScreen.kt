@@ -274,6 +274,36 @@ private fun PlayerSection(uiState: PreferencesUiState, viewModel: SettingsViewMo
             }
         }
 
+        var seekExpanded by remember { mutableStateOf(false) }
+        val seekOptions = PlayerPreferences.DOUBLE_TAP_SEEK_OPTIONS
+        val currentSeek = "${uiState.doubleTapSeekSeconds}s"
+
+        ExposedDropdownMenuBox(
+            expanded = seekExpanded,
+            onExpandedChange = { seekExpanded = it }
+        ) {
+            OutlinedTextField(
+                value = currentSeek,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Double Tap Seek") },
+                supportingText = { Text("Time jumped per double tap on the player") },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = seekExpanded) }
+            )
+            ExposedDropdownMenu(expanded = seekExpanded, onDismissRequest = { seekExpanded = false }) {
+                seekOptions.forEach { seconds ->
+                    DropdownMenuItem(
+                        text = { Text("${seconds}s") },
+                        onClick = {
+                            viewModel.setDoubleTapSeekSeconds(seconds)
+                            seekExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+
         SwitchItem(
             name = "Resume Playback",
             description = "Remember position and resume where you left off",

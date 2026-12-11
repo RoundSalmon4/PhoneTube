@@ -137,6 +137,9 @@ class PlayerViewModel @Inject constructor(
     private val _screenProtection = MutableStateFlow(false)
     val screenProtection: StateFlow<Boolean> = _screenProtection.asStateFlow()
 
+    private val _doubleTapSeekSeconds = MutableStateFlow(10)
+    val doubleTapSeekSeconds: StateFlow<Int> = _doubleTapSeekSeconds.asStateFlow()
+
     private val _pipEnabled = MutableStateFlow(true)
     val pipEnabled: StateFlow<Boolean> = _pipEnabled.asStateFlow()
 
@@ -182,6 +185,7 @@ class PlayerViewModel @Inject constructor(
         loadLandscapeLockPreference()
         loadOpenLinksInPreference()
         loadScreenProtectionPreference()
+        loadDoubleTapSeekPreference()
         loadPlaylists()
         loadPipEnabledPreference()
         startPeriodicHistorySave()
@@ -875,6 +879,14 @@ class PlayerViewModel @Inject constructor(
         viewModelScope.launch {
             playerPreferences.uiState.collect { prefs ->
                 _screenProtection.value = prefs.screenProtection
+            }
+        }
+    }
+
+    private fun loadDoubleTapSeekPreference() {
+        viewModelScope.launch {
+            playerPreferences.uiState.collect { prefs ->
+                _doubleTapSeekSeconds.value = prefs.doubleTapSeekSeconds
             }
         }
     }
