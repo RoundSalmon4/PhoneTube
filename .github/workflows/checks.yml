@@ -32,6 +32,19 @@ jobs:
         continue-on-error: true
         uses: gradle/actions/wrapper-validation@v3
 
+  agent-rules-audit:
+    name: "Agent Rules Audit"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Audit AGENTS.md rules
+        run: python scripts/audit_agent_rules.py
+
   unit-test:
     name: "Unit Tests"
     runs-on: ubuntu-latest

@@ -75,3 +75,7 @@ fabric.properties
 hs_err_pid*.log
 app_icon/
 logs/
+
+# AGENTS.md is local-only instruction file; never track or commit it
+AGENTS.md
+**/AGENTS.md
