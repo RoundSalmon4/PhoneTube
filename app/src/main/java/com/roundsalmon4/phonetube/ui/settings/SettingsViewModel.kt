@@ -133,7 +133,8 @@ class SettingsViewModel @Inject constructor(
                 warnMobilePlayback = prefs.warnMobilePlayback,
                 saveCastedDevices = prefs.saveCastedDevices,
                 clearVisitorOnExit = clearVisitorOnExit,
-                doubleTapSeekSeconds = prefs.doubleTapSeekSeconds
+                doubleTapSeekForwardSeconds = prefs.doubleTapSeekForwardSeconds,
+                doubleTapSeekRewindSeconds = prefs.doubleTapSeekRewindSeconds
             ),
             playlists = playlists.map { playlist ->
                 val videos = playlistDao.getPlaylistVideosSync(playlist.id)
@@ -256,7 +257,8 @@ class SettingsViewModel @Inject constructor(
                     playerPreferences.setIncognitoMode(p.incognitoMode)
                     playerPreferences.setWarnMobilePlayback(p.warnMobilePlayback)
                     playerPreferences.setSaveCastedDevices(p.saveCastedDevices)
-                    playerPreferences.setDoubleTapSeekSeconds(p.doubleTapSeekSeconds)
+                    playerPreferences.setDoubleTapSeekForwardSeconds(p.doubleTapSeekForwardSeconds)
+                    playerPreferences.setDoubleTapSeekRewindSeconds(p.doubleTapSeekRewindSeconds)
 
                     val visitorPrefs = context.getSharedPreferences("phonetube_prefs", android.content.Context.MODE_PRIVATE)
                     visitorPrefs.edit().putBoolean("clear_visitor_on_exit", p.clearVisitorOnExit).apply()
@@ -511,8 +513,12 @@ class SettingsViewModel @Inject constructor(
         playerPreferences.setSaveCastedDevices(enabled)
     }
 
-    fun setDoubleTapSeekSeconds(seconds: Int) = viewModelScope.launch {
-        playerPreferences.setDoubleTapSeekSeconds(seconds)
+    fun setDoubleTapSeekForwardSeconds(seconds: Int) = viewModelScope.launch {
+        playerPreferences.setDoubleTapSeekForwardSeconds(seconds)
+    }
+
+    fun setDoubleTapSeekRewindSeconds(seconds: Int) = viewModelScope.launch {
+        playerPreferences.setDoubleTapSeekRewindSeconds(seconds)
     }
 
     private val _clearVisitorOnExit = kotlinx.coroutines.flow.MutableStateFlow(

@@ -137,8 +137,11 @@ class PlayerViewModel @Inject constructor(
     private val _screenProtection = MutableStateFlow(false)
     val screenProtection: StateFlow<Boolean> = _screenProtection.asStateFlow()
 
-    private val _doubleTapSeekSeconds = MutableStateFlow(10)
-    val doubleTapSeekSeconds: StateFlow<Int> = _doubleTapSeekSeconds.asStateFlow()
+    private val _doubleTapSeekForwardSeconds = MutableStateFlow(10)
+    val doubleTapSeekForwardSeconds: StateFlow<Int> = _doubleTapSeekForwardSeconds.asStateFlow()
+
+    private val _doubleTapSeekRewindSeconds = MutableStateFlow(10)
+    val doubleTapSeekRewindSeconds: StateFlow<Int> = _doubleTapSeekRewindSeconds.asStateFlow()
 
     private val _pipEnabled = MutableStateFlow(true)
     val pipEnabled: StateFlow<Boolean> = _pipEnabled.asStateFlow()
@@ -185,7 +188,8 @@ class PlayerViewModel @Inject constructor(
         loadLandscapeLockPreference()
         loadOpenLinksInPreference()
         loadScreenProtectionPreference()
-        loadDoubleTapSeekPreference()
+        loadDoubleTapSeekForwardPreference()
+        loadDoubleTapSeekRewindPreference()
         loadPlaylists()
         loadPipEnabledPreference()
         startPeriodicHistorySave()
@@ -883,10 +887,18 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    private fun loadDoubleTapSeekPreference() {
+    private fun loadDoubleTapSeekForwardPreference() {
         viewModelScope.launch {
             playerPreferences.uiState.collect { prefs ->
-                _doubleTapSeekSeconds.value = prefs.doubleTapSeekSeconds
+                _doubleTapSeekForwardSeconds.value = prefs.doubleTapSeekForwardSeconds
+            }
+        }
+    }
+
+    private fun loadDoubleTapSeekRewindPreference() {
+        viewModelScope.launch {
+            playerPreferences.uiState.collect { prefs ->
+                _doubleTapSeekRewindSeconds.value = prefs.doubleTapSeekRewindSeconds
             }
         }
     }

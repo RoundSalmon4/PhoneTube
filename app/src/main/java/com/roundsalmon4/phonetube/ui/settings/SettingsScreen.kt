@@ -274,30 +274,60 @@ private fun PlayerSection(uiState: PreferencesUiState, viewModel: SettingsViewMo
             }
         }
 
-        var seekExpanded by remember { mutableStateOf(false) }
-        val seekOptions = PlayerPreferences.DOUBLE_TAP_SEEK_OPTIONS
-        val currentSeek = "${uiState.doubleTapSeekSeconds}s"
+        var forwardExpanded by remember { mutableStateOf(false) }
+        val forwardOptions = PlayerPreferences.DOUBLE_TAP_SEEK_OPTIONS
+        val currentForward = "${uiState.doubleTapSeekForwardSeconds}s"
 
         ExposedDropdownMenuBox(
-            expanded = seekExpanded,
-            onExpandedChange = { seekExpanded = it }
+            expanded = forwardExpanded,
+            onExpandedChange = { forwardExpanded = it }
         ) {
             OutlinedTextField(
-                value = currentSeek,
+                value = currentForward,
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Double Tap Seek") },
-                supportingText = { Text("Time jumped per double tap on the player") },
+                label = { Text("Double Tap Forward") },
+                supportingText = { Text("Time jumped forward per double tap on the player") },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).menuAnchor(MenuAnchorType.PrimaryNotEditable),
-                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = seekExpanded) }
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = forwardExpanded) }
             )
-            ExposedDropdownMenu(expanded = seekExpanded, onDismissRequest = { seekExpanded = false }) {
-                seekOptions.forEach { seconds ->
+            ExposedDropdownMenu(expanded = forwardExpanded, onDismissRequest = { forwardExpanded = false }) {
+                forwardOptions.forEach { seconds ->
                     DropdownMenuItem(
                         text = { Text("${seconds}s") },
                         onClick = {
-                            viewModel.setDoubleTapSeekSeconds(seconds)
-                            seekExpanded = false
+                            viewModel.setDoubleTapSeekForwardSeconds(seconds)
+                            forwardExpanded = false
+                        }
+                    )
+                }
+            }
+        }
+
+        var rewindExpanded by remember { mutableStateOf(false) }
+        val rewindOptions = PlayerPreferences.DOUBLE_TAP_SEEK_OPTIONS
+        val currentRewind = "${uiState.doubleTapSeekRewindSeconds}s"
+
+        ExposedDropdownMenuBox(
+            expanded = rewindExpanded,
+            onExpandedChange = { rewindExpanded = it }
+        ) {
+            OutlinedTextField(
+                value = currentRewind,
+                onValueChange = {},
+                readOnly = true,
+                label = { Text("Double Tap Rewind") },
+                supportingText = { Text("Time jumped back per double tap on the player") },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).menuAnchor(MenuAnchorType.PrimaryNotEditable),
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = rewindExpanded) }
+            )
+            ExposedDropdownMenu(expanded = rewindExpanded, onDismissRequest = { rewindExpanded = false }) {
+                rewindOptions.forEach { seconds ->
+                    DropdownMenuItem(
+                        text = { Text("${seconds}s") },
+                        onClick = {
+                            viewModel.setDoubleTapSeekRewindSeconds(seconds)
+                            rewindExpanded = false
                         }
                     )
                 }

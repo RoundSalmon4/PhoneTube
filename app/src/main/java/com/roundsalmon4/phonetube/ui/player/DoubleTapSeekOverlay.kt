@@ -33,7 +33,8 @@ private const val FEEDBACK_DURATION_MS = 700L
  */
 @Composable
 fun DoubleTapSeekOverlay(
-    seekStepMs: Long,
+    forwardSeekStepMs: Long,
+    rewindSeekStepMs: Long,
     onTap: () -> Unit,
     onSeekBy: (Long) -> Unit,
     modifier: Modifier = Modifier
@@ -55,7 +56,7 @@ fun DoubleTapSeekOverlay(
                 onTap = { currentOnTap() },
                 onDoubleTap = { offset ->
                     val forward = offset.x > size.width / 2
-                    currentOnSeekBy(if (forward) seekStepMs else -seekStepMs)
+                    currentOnSeekBy(if (forward) forwardSeekStepMs else -rewindSeekStepMs)
                     seekForward = forward
                 }
             )
@@ -74,7 +75,7 @@ fun DoubleTapSeekOverlay(
                 color = Color.Black.copy(alpha = 0.6f)
             ) {
                 Text(
-                    text = if (seekForward == true) "+${seekStepMs / 1000}s" else "-${seekStepMs / 1000}s",
+                    text = if (seekForward == true) "+${forwardSeekStepMs / 1000}s" else "-${rewindSeekStepMs / 1000}s",
                     color = Color.White,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp)

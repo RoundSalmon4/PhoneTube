@@ -63,7 +63,8 @@ private object Keys {
     val WARN_MOBILE_PLAYBACK = booleanPreferencesKey("warn_mobile_playback")
     val SAVE_CASTED_DEVICES = booleanPreferencesKey("save_casted_devices")
     val FEED_PEER_TUBE = booleanPreferencesKey("feed_peertube")
-    val DOUBLE_TAP_SEEK_SECONDS = intPreferencesKey("double_tap_seek_seconds")
+    val DOUBLE_TAP_SEEK_FORWARD_SECONDS = intPreferencesKey("double_tap_seek_forward_seconds")
+    val DOUBLE_TAP_SEEK_REWIND_SECONDS = intPreferencesKey("double_tap_seek_rewind_seconds")
 }
 
 data class PreferencesUiState(
@@ -104,7 +105,8 @@ data class PreferencesUiState(
     val feedPeerTube: Boolean = false,
     val warnMobilePlayback: Boolean = true,
     val saveCastedDevices: Boolean = false,
-    val doubleTapSeekSeconds: Int = 10
+    val doubleTapSeekForwardSeconds: Int = 10,
+    val doubleTapSeekRewindSeconds: Int = 10
 )
 
 @Singleton
@@ -151,7 +153,9 @@ class PlayerPreferences @Inject constructor(
             feedPeerTube = prefs[Keys.FEED_PEER_TUBE] ?: false,
             warnMobilePlayback = prefs[Keys.WARN_MOBILE_PLAYBACK] ?: true,
             saveCastedDevices = prefs[Keys.SAVE_CASTED_DEVICES] ?: false,
-            doubleTapSeekSeconds = prefs[Keys.DOUBLE_TAP_SEEK_SECONDS]
+            doubleTapSeekForwardSeconds = prefs[Keys.DOUBLE_TAP_SEEK_FORWARD_SECONDS]
+                ?.takeIf { it in DOUBLE_TAP_SEEK_OPTIONS } ?: 10,
+            doubleTapSeekRewindSeconds = prefs[Keys.DOUBLE_TAP_SEEK_REWIND_SECONDS]
                 ?.takeIf { it in DOUBLE_TAP_SEEK_OPTIONS } ?: 10
         )
     }
@@ -339,10 +343,16 @@ class PlayerPreferences @Inject constructor(
         context.playerDataStore.edit { it[Keys.SAVE_CASTED_DEVICES] = enabled }
     }
 
-    suspend fun setDoubleTapSeekSeconds(seconds: Int) {
+    suspend fun setDoubleTapSeekForwardSeconds(seconds: Int) {
         val valid = seconds.takeIf { it in DOUBLE_TAP_SEEK_OPTIONS } ?: 10
-        Log.d(TAG, "setDoubleTapSeekSeconds: $valid")
-        context.playerDataStore.edit { it[Keys.DOUBLE_TAP_SEEK_SECONDS] = valid }
+        Log.d(TAG, "setDoubleTapSeekForwardSeconds: $valid")
+        context.playerDataStore.edit { it[Keys.DOUBLE_TAP_SEEK_FORWARD_SECONDS] = valid }
+    }
+
+    suspend fun setDoubleTapSeekRewindSeconds(seconds: Int) {
+        val valid = seconds.takeIf { it in DOUBLE_TAP_SEEK_OPTIONS } ?: 10
+        Log.d(TAG, "setDoubleTapSeekRewindSeconds: $valid")
+        context.playerDataStore.edit { it[Keys.DOUBLE_TAP_SEEK_REWIND_SECONDS] = valid }
     }
 
     /**
