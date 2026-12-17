@@ -56,7 +56,9 @@ data class PreferencesExport(
     val incognitoMode: Boolean = false,
     val warnMobilePlayback: Boolean = true,
     val saveCastedDevices: Boolean = false,
-    val clearVisitorOnExit: Boolean = false
+    val clearVisitorOnExit: Boolean = false,
+    val doubleTapSeekForwardSeconds: Int = 10,
+    val doubleTapSeekRewindSeconds: Int = 10
 )
 
 @Serializable
