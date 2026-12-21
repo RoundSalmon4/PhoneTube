@@ -104,6 +104,10 @@ jobs:
           # Commit the rebuilt core so the submodule working tree and the gitlink that
           # the compile step (and the pointer bump) will reference are the same object.
           git add -A
+          # `git add -A` also stages the nested SharedModules checkout, which still
+          # points at main's older gitlink. Restore upstream's value so the rebuilt
+          # core does not carry a stale nested pointer.
+          git update-index --add --cacheinfo "160000,$(git rev-parse HEAD:SharedModules),SharedModules"
           git commit -m "chore: sync MediaServiceCore with upstream + apply patches" || echo "no MediaServiceCore changes to commit"
 
       - name: Update SharedModules
